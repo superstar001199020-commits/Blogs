@@ -161,6 +161,23 @@ fly info
 
 ## Troubleshooting
 
+### Region Network Issues
+
+If you experience timeouts or "Proxy not finding machines" errors, it might be due to Fly.io infrastructure issues in your region:
+
+1. **Check Fly.io Status**: Visit [status.fly.io](https://status.fly.io) for current issues
+2. **Change Region**: Move to a more stable region:
+   ```bash
+   fly regions set ams
+   fly deploy
+   ```
+3. **Recommended Stable Regions**:
+   - `ams` (Amsterdam) - Very stable, good for EU
+   - `lhr` (London) - Good for UK/EU
+   - `ord` (Chicago) - Good for US Central
+   - `mia` (Miami) - Good for US East Coast
+   - `fra` (Frankfurt) - Good for Central Europe
+
 ### Build Fails with "manifest.json" Error
 
 If you see an error like "No such file or directory @ rb_sysopen - /tmp/manifest.json":

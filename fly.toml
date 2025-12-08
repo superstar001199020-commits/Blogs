@@ -4,7 +4,7 @@
 #
 
 app = "blog-api"
-primary_region = "iad"
+primary_region = "ams"
 
 [env]
   NODE_ENV = "production"
