@@ -8,6 +8,5 @@ if (!envFound) {
 
 module.exports = {
   port: process.env.PORT || 4000,
-  mongoURI: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/blog-api',
   nodeEnv: process.env.NODE_ENV || 'development',
 };

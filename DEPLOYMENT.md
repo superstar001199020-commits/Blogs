@@ -304,3 +304,219 @@ If you encounter issues:
 2. Visit [Fly.io Community](https://community.fly.io/)
 3. Review [Fly.io Status](https://status.fly.io/)
 
+---
+
+# Vercel Deployment Guide
+
+This guide will walk you through deploying the Blog API to Vercel as a serverless function.
+
+## Prerequisites
+
+1. **Vercel Account**: Sign up at [vercel.com](https://vercel.com) if you don't have an account
+2. **Vercel CLI** (optional but recommended):
+   ```bash
+   npm i -g vercel
+   ```
+3. **MongoDB Database**: You'll need a MongoDB connection string (MongoDB Atlas recommended)
+
+## Step-by-Step Deployment
+
+### Step 1: Install Vercel CLI (Optional)
+
+```bash
+npm i -g vercel
+```
+
+### Step 2: Login to Vercel
+
+```bash
+vercel login
+```
+
+### Step 3: Set Environment Variables
+
+Before deploying, you need to set your MongoDB connection string. You can do this via:
+
+**Option A: Vercel Dashboard (Recommended)**
+1. Go to your project on [vercel.com](https://vercel.com)
+2. Navigate to Settings → Environment Variables
+3. Add `MONGO_URI` with your MongoDB connection string
+4. Add `NODE_ENV` with value `production` (optional)
+
+**Option B: Vercel CLI**
+```bash
+vercel env add MONGO_URI
+# Paste your MongoDB connection string when prompted
+
+vercel env add NODE_ENV
+# Enter: production
+```
+
+**For MongoDB Atlas:**
+1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Create a free cluster
+3. Create a database user
+4. Whitelist IP addresses (use `0.0.0.0/0` for all IPs - Vercel uses dynamic IPs)
+5. Get your connection string from "Connect" → "Connect your application"
+
+### Step 4: Deploy to Vercel
+
+**Option A: Using Vercel CLI**
+```bash
+vercel
+```
+
+Follow the prompts:
+- Set up and deploy? **Yes**
+- Which scope? (Select your account)
+- Link to existing project? **No** (for first deployment)
+- What's your project's name? (Enter a name or press Enter for default)
+- In which directory is your code located? **./** (press Enter)
+
+**Option B: Using GitHub Integration (Recommended)**
+1. Push your code to GitHub
+2. Go to [vercel.com/new](https://vercel.com/new)
+3. Import your GitHub repository
+4. Vercel will auto-detect the settings
+5. Add environment variables in the dashboard
+6. Click "Deploy"
+
+### Step 5: Verify Deployment
+
+After deployment, Vercel will provide you with a URL like:
+```
+https://your-app-name.vercel.app
+```
+
+Test your API:
+```bash
+curl https://your-app-name.vercel.app
+```
+
+Expected response: `API is running...`
+
+Test your API endpoints:
+```bash
+curl https://your-app-name.vercel.app/api/blogs
+```
+
+## Important Notes for Vercel
+
+### Serverless Function Limitations
+
+- **Function Timeout**: Vercel has execution time limits:
+  - Hobby plan: 10 seconds
+  - Pro plan: 60 seconds
+  - Enterprise: Custom limits
+
+- **Cold Starts**: First request after inactivity may be slower (connection initialization)
+
+- **Connection Reuse**: The MongoDB connection is cached and reused across function invocations for better performance
+
+### Configuration Files
+
+- **vercel.json**: Vercel configuration (already created)
+- **api/index.js**: Serverless function entry point (already configured)
+- **src/config/db.js**: Optimized for serverless with connection caching
+
+### Environment Variables
+
+Make sure to set these in Vercel Dashboard → Settings → Environment Variables:
+- `MONGO_URI`: Your MongoDB connection string
+- `NODE_ENV`: `production` (optional)
+
+### Updating Your App
+
+After making code changes:
+
+**Using Vercel CLI:**
+```bash
+vercel --prod
+```
+
+**Using GitHub Integration:**
+Just push to your main branch - Vercel will auto-deploy!
+
+## Common Commands
+
+### Deploy to Production
+```bash
+vercel --prod
+```
+
+### Deploy to Preview
+```bash
+vercel
+```
+
+### View Logs
+```bash
+vercel logs
+```
+
+### View Deployments
+```bash
+vercel ls
+```
+
+### Remove Deployment
+```bash
+vercel remove
+```
+
+## Troubleshooting
+
+### Function Timeout Errors
+
+If you see timeout errors:
+1. Check your MongoDB connection string
+2. Ensure MongoDB Atlas allows connections from all IPs (`0.0.0.0/0`)
+3. Optimize your database queries
+4. Consider upgrading to Vercel Pro for longer timeouts
+
+### MongoDB Connection Issues
+
+1. **Check Environment Variables**: Ensure `MONGO_URI` is set in Vercel dashboard
+2. **IP Whitelist**: For MongoDB Atlas, whitelist `0.0.0.0/0` (all IPs) since Vercel uses dynamic IPs
+3. **Connection String Format**: Ensure your connection string is correct
+4. **Check Logs**: Use `vercel logs` to see connection errors
+
+### Cold Start Performance
+
+Cold starts are normal in serverless environments. The connection caching in `db.js` helps minimize this. For better performance:
+- Keep your functions warm with regular requests
+- Consider Vercel Pro plan for better performance
+- Optimize your database queries
+
+## Vercel vs Fly.io
+
+**Vercel Advantages:**
+- ✅ Easy deployment via GitHub
+- ✅ Automatic HTTPS
+- ✅ Global CDN
+- ✅ Free tier for hobby projects
+- ✅ Great for serverless/API routes
+
+**Fly.io Advantages:**
+- ✅ Full control over server environment
+- ✅ No function timeout limits
+- ✅ Better for long-running processes
+- ✅ More predictable performance
+
+**Choose Vercel if:**
+- You want easy GitHub integration
+- Your API endpoints complete quickly (< 10-60 seconds)
+- You prefer serverless architecture
+
+**Choose Fly.io if:**
+- You need longer execution times
+- You want more control over the environment
+- You prefer traditional server deployment
+
+## Additional Resources
+
+- [Vercel Documentation](https://vercel.com/docs)
+- [Vercel Serverless Functions](https://vercel.com/docs/functions)
+- [MongoDB Atlas Documentation](https://docs.atlas.mongodb.com/)
+- [Vercel Environment Variables](https://vercel.com/docs/environment-variables)
+

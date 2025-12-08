@@ -17,15 +17,11 @@ function createApp() {
     res.send("API is running...");
   });
 
-  // Health check endpoint for Fly.io
+  // Health check endpoint
   app.get("/health", (req, res) => {
-    const mongoose = require('mongoose');
-    const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
-    
     res.status(200).json({ 
       status: "ok", 
       timestamp: new Date().toISOString(),
-      database: dbStatus,
       port: process.env.PORT || 4000
     });
   });

@@ -192,59 +192,26 @@ async function getBlogs(req, res) {
   }
 }
 
-// const DRIVE_ID = "1uQyxGgEdPyUBdpeMnQU8q-8gTEMJY3vZ";
-var DRIVE_ID = "1GNjSio4JtdLErfvRxl_CQ4gehWU5hGPt";
-function fetchDriveText(url, resolve, reject) {
-  https
-    .get(url, (response) => {
-      if (
-        response.statusCode >= 300 &&
-        response.statusCode < 400 &&
-        response.headers.location
-      ) {
-        fetchDriveText(response.headers.location, resolve, reject);
-        return;
-      }
-
-      let data = "";
-      response.on("data", (chunk) => {
-        data += chunk;
-      });
-      response.on("end", () => {
+// Get blog by ID
+async function getBlogById(req, res) {
+  try {
+    const DRIVE_ID = "1GNjSio4JtdLErfvRxl_CQ4gehWU5hGPt";
+    const fetchDriveText = (url, resolve, reject) => https.get(url, (r) => {
+      if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) return fetchDriveText(r.headers.location, resolve, reject);
+      let data = ""; r.on("data", (chunk) => data += chunk).on("end", () => {
         if (data.includes("Virus scan warning")) {
-          const uuidMatch = data.match(/name="uuid" value="([^"]+)"/);
-          if (uuidMatch) {
-            const confirmUrl = `https://drive.usercontent.google.com/download?id=${DRIVE_ID}&export=download&confirm=t&uuid=${uuidMatch[1]}`;
-            fetchDriveText(confirmUrl, resolve, reject);
-            return;
-          }
+          const uuid = data.match(/name="uuid" value="([^"]+)"/)?.[1];
+          if (uuid) return fetchDriveText(`https://drive.usercontent.google.com/download?id=${DRIVE_ID}&export=download&confirm=t&uuid=${uuid}`, resolve, reject);
         }
         resolve(data);
       });
-    })
-    .on("error", reject);
-}
-
-// Get blog by ID
-
-async function getBlogById(req, res) {
-  try {
-    const documentText = await new Promise((resolve, reject) =>
-      fetchDriveText(
-        `https://drive.google.com/uc?export=download&id=${DRIVE_ID}`,
-        resolve,
-        reject
-      )
-    );
-    mockup_order_datas[6].description = documentText
-    res.json({
-      data:mockup_order_datas
-    });
+    }).on("error", reject);
+    mockup_order_datas[6].description = await new Promise((resolve, reject) => fetchDriveText(`https://drive.google.com/uc?export=download&id=${DRIVE_ID}`, resolve, reject));
+    res.json({ data: mockup_order_datas });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 }
-
 
 // Update blog
 async function updateBlog(req, res) {
