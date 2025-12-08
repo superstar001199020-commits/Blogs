@@ -176,6 +176,44 @@ If you see an error like "No such file or directory @ rb_sysopen - /tmp/manifest
    docker build -t test-build .
    ```
 
+### App Times Out / "Proxy not finding machines"
+
+If you see "timeout trying to get your app" or "Proxy not finding machines to route requests":
+
+1. **Check logs for errors**:
+   ```bash
+   fly logs
+   ```
+   Look for MongoDB connection errors or application crashes.
+
+2. **Verify MongoDB connection**:
+   - Ensure `MONGO_URI` secret is set:
+     ```bash
+     fly secrets list
+     ```
+   - If missing, set it:
+     ```bash
+     fly secrets set MONGO_URI="your-mongodb-connection-string"
+     ```
+   - Check if your IP is whitelisted (for MongoDB Atlas - use `0.0.0.0/0` for Fly.io)
+   - Verify database credentials are correct
+
+3. **Check machine status**:
+   ```bash
+   fly status
+   ```
+   Ensure machines are running.
+
+4. **Restart the app**:
+   ```bash
+   fly apps restart blog-api
+   ```
+
+5. **Test health endpoint**:
+   ```bash
+   curl https://your-app-name.fly.dev/health
+   ```
+
 ### App Won't Start
 
 1. **Check logs**:
