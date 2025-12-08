@@ -11,17 +11,26 @@ let server;
 
 const start = async () => {
   try {
-    // Connect to MongoDB first
-    console.log('Connecting to MongoDB...');
-    await connectDB();
-    console.log('MongoDB connected successfully');
-    
-    // Start the server after database connection
+    // Start the server first so it can respond to health checks
     server = app.listen(PORT, '0.0.0.0', () => {
       console.log(
         `Server listening on port ${PORT} (bound to 0.0.0.0, env: ${config.nodeEnv})`
       );
     });
+    
+    // Connect to MongoDB in the background (non-blocking)
+    // This allows the server to start even if MongoDB is temporarily unavailable
+    (async () => {
+      try {
+        await connectDB();
+        console.log('MongoDB connected successfully');
+      } catch (error) {
+        console.error('MongoDB connection failed:', error.message);
+        console.error('Server is running but database operations will fail until MongoDB is available');
+        console.error('Make sure MONGO_URI secret is set: flyctl secrets set MONGO_URI="your-connection-string"');
+        // Don't exit - allow server to run and retry connection later
+      }
+    })();
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
