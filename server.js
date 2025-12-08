@@ -9,8 +9,6 @@ const PORT = process.env.PORT || config.port || 4000;
 const start = async () => {
   try {
     // Connect to MongoDB before starting the server
-    await connectDB();
-    
     app.listen(PORT, '0.0.0.0', () => {
       console.log(
         `Server listening on port ${PORT} (bound to 0.0.0.0, env: ${config.nodeEnv})`
