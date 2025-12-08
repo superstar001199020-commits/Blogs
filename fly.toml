@@ -6,9 +6,6 @@
 app = "blog-api"
 primary_region = "ams"
 
-[build]
-  dockerfile = "Dockerfile"
-
 [env]
   NODE_ENV = "production"
   PORT = "8080"
