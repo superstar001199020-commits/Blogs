@@ -1,12 +1,10 @@
-# fly.toml app configuration file generated for blog-api on 2024-01-01T00:00:00Z
+# fly.toml app configuration file generated for blog-api
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
 app = "blog-api"
 primary_region = "iad"
-
-[build]
 
 [env]
   NODE_ENV = "production"

@@ -76,8 +76,16 @@ fly secrets set NODE_ENV="production"
 Deploy your app to Fly.io:
 
 ```bash
+fly deploy --dockerfile Dockerfile
+```
+
+Or simply:
+
+```bash
 fly deploy
 ```
+
+**Note**: If you encounter a "manifest.json" error, it means Fly.io is trying to auto-detect your app type. Make sure your `Dockerfile` is in the root directory and try deploying with the explicit `--dockerfile` flag.
 
 This will:
 - Build your Docker image
@@ -152,6 +160,21 @@ fly info
 ```
 
 ## Troubleshooting
+
+### Build Fails with "manifest.json" Error
+
+If you see an error like "No such file or directory @ rb_sysopen - /tmp/manifest.json":
+
+1. **Ensure Dockerfile exists** in the root directory
+2. **Deploy with explicit Dockerfile flag**:
+   ```bash
+   fly deploy --dockerfile Dockerfile
+   ```
+3. **Check if build section in fly.toml is empty** (it should be empty or removed to auto-detect Dockerfile)
+4. **Verify Dockerfile is valid**:
+   ```bash
+   docker build -t test-build .
+   ```
 
 ### App Won't Start
 
