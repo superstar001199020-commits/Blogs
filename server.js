@@ -1,5 +1,6 @@
 const config = require('./src/config');
 const createApp = require('./src/app');
+const connectDB = require('./src/config/db');
 
 const app = createApp();
 
@@ -10,7 +11,12 @@ let server;
 
 const start = async () => {
   try {
-    // Start the server
+    // Connect to MongoDB first
+    console.log('Connecting to MongoDB...');
+    await connectDB();
+    console.log('MongoDB connected successfully');
+    
+    // Start the server after database connection
     server = app.listen(PORT, '0.0.0.0', () => {
       console.log(
         `Server listening on port ${PORT} (bound to 0.0.0.0, env: ${config.nodeEnv})`
@@ -27,11 +33,25 @@ const shutdown = async (signal) => {
   console.log(`${signal} received. Starting graceful shutdown...`);
   
   if (server) {
-    server.close(() => {
+    server.close(async () => {
       console.log('HTTP server closed');
+      
+      // Close MongoDB connection
+      const mongoose = require('mongoose');
+      if (mongoose.connection.readyState === 1) {
+        await mongoose.connection.close();
+        console.log('MongoDB connection closed');
+      }
+      
       process.exit(0);
     });
   } else {
+    // Close MongoDB connection even if server wasn't started
+    const mongoose = require('mongoose');
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.close();
+      console.log('MongoDB connection closed');
+    }
     process.exit(0);
   }
   
