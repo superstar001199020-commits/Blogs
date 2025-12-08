@@ -19,7 +19,10 @@ function createApp() {
 
   // Health check endpoint for Fly.io
   app.get("/health", (req, res) => {
-    res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+    res.status(200).json({ 
+      status: "ok", 
+      timestamp: new Date().toISOString() 
+    });
   });
 
   return app;
