@@ -14,7 +14,15 @@ function createApp() {
 
   // Test route
   app.get("/", (req, res) => {
-    res.send("API is running...");
+    res.json({ 
+      message: "API is running...",
+      version: "1.0.0",
+      endpoints: {
+        blogs: "/api/blogs",
+        writers: "/api/writers",
+        health: "/health"
+      }
+    });
   });
 
   // Health check endpoint
@@ -22,7 +30,20 @@ function createApp() {
     res.status(200).json({ 
       status: "ok", 
       timestamp: new Date().toISOString(),
-      port: process.env.PORT || 4000
+      uptime: process.uptime(),
+      environment: process.env.NODE_ENV || "development"
+    });
+  });
+
+  // Error handling middleware
+  const errorHandler = require("./middlewares/errorhandler");
+  app.use(errorHandler);
+
+  // 404 handler
+  app.use((req, res) => {
+    res.status(404).json({ 
+      error: "Not Found",
+      message: `Cannot ${req.method} ${req.path}`
     });
   });
 
